@@ -23,9 +23,8 @@ add_subdirectory(src/tiles)
 add_subdirectory(src/meeple)
 add_subdirectory(src/ai)
 add_executable(Carcassonne
-	src/main.cpp
+	tools/main.cpp
  )
-
 target_link_directories(Carcassonne
 	PRIVATE
 		${PROJECT_SOURCE_DIR}/include
@@ -40,4 +39,17 @@ target_link_libraries(Carcassonne
 		render
 		meeple
 		ai
+)
+
+add_executable(generate_dataset tools/train_dataset.cpp)
+target_link_libraries(generate_dataset 
+	PRIVATE
+		core
+		game
+		tiles
+		graph
+		render
+		meeple
+		ai
+		stdc++fs
 )

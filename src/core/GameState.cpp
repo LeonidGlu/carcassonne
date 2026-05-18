@@ -12,7 +12,6 @@ bool GameState::placeTile(const Tile& tile, Position pos) {
 
 	DEBUG_LOG("Place tile on (" << pos.x << ", " << pos.y << "):");
 	DEBUG_CALL(mutableTile.debug());
-
 	regionManager.onTilePlaced(mutableTile, pos, board);
 	board.setTile(pos, std::move(mutableTile));
 

@@ -3,7 +3,7 @@
 
 class Meeple {
 public:
-	Meeple() = default;
+	Meeple() : playerIndex(-1), type(MeepleType::Knight) {}
 
 	Meeple(int playerIndex, MeepleType type);
 

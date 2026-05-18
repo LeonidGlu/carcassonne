@@ -34,7 +34,10 @@ public:
 
 	void addMeeple(int segmentID, Meeple meeple);
 	std::vector<Meeple> getMeeples(int segmentID) const;
+	std::vector<Meeple> getMeeplesByRoot(int root) const;
 	void clearMeeples(int segmentID);
+
+	std::vector<int> getAllRoots() const;
 
 	void debug(const std::string& name = "") const;
 

@@ -36,6 +36,11 @@ std::vector<Position> MoveGenerator::getEmptyNeighbors(const Board& board) const
 	const std::array<Position, 4> deltas = { {{0, 1}, {1, 0}, {0, -1}, {-1, 0}} };
 	std::set<Position> candidates;
 
+	if (board.isEmpty()) {
+		candidates.insert({ 0, 0 });
+		return std::vector<Position>(candidates.begin(), candidates.end());
+	}
+
 	for (auto& i : board.getAllTiles()) {
 		for (auto& d : deltas) {
 			Position neighbor{ i.first.x + d.x, i.first.y + d.y };

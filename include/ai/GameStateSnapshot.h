@@ -29,8 +29,8 @@ public:
 	int calculateImmediateScore(const Tile& tile, const Move& move) const;
 
 private:
-	const Board& board;
-	const PlacementValidator& validator;
+	Board board;
+	PlacementValidator validator;
 	RegionManager regionManager;
 	ScoreCalculator scoreCalculator;
 	std::unique_ptr<IEvaluator> evaluator;

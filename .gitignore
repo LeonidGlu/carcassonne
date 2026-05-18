@@ -15,3 +15,13 @@ cmake_install.cmake
 *.vcxproj.filters
 *.vcxproj.user
 *.sln
+
+data/datasets/*.bin
+data/models/*.net
+data/logs/*.txt
+!data/datasets/.gitkeep
+!data/models/.gitkeep
+!data/logs/.gitkeep
+
+vcpkg/
+.vcpkg/

@@ -1,8 +1,9 @@
 #pragma once
 #include "core/MoveGenerator.h"
+#include "ai/AIMove.h"
 
 struct MoveEvalution {
-	Move move;
+	AIMove aiMove;
 	float score = -9999.0f;
 	float immediateReward = 0.0f;
 	float potentialReward = 0.0f;

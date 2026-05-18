@@ -3,7 +3,7 @@
 
 MoveEvalution HeuristicEvaulator::evalute(const GameStateSnapshot& snapshot, const Tile& tile, const Move& move, int playerIndex) {
 	MoveEvalution eval;
-	eval.move = move;
+	eval.aiMove.move = move;
 
 	if (!snapshot.isMoveLegal(tile, move)) {
 		eval.isLegal = false;
@@ -39,11 +39,10 @@ MoveEvalution HeuristicEvaulator::evalute(const GameStateSnapshot& snapshot, con
 			potentialScore += evaluteMonasteryValue(testRegions, move.pos, playerIndex, snapshot.getBoard());
 		}
 	}
-
 	eval.potentialReward = potentialScore;
 
-	float bonus = 0;
 
+	float bonus = 0;
 	const std::array<Position, 4> neighbors = { {
 		{move.pos.x, move.pos.y + 1}, {move.pos.x + 1, move.pos.y},
 		{move.pos.x, move.pos.y - 1}, {move.pos.x - 1, move.pos.y}
@@ -57,11 +56,41 @@ MoveEvalution HeuristicEvaulator::evalute(const GameStateSnapshot& snapshot, con
 	bonus += connections * 2.0f;
 
 	auto availableRegions = snapshot.getAvailableRegions(rotatedTile, move.pos);
+
 	if (!availableRegions.empty()) {
 		bonus += 5.0f;
+
+		TileType bestType = availableRegions[0].type;
+		Segment bestSeg = availableRegions[0];
+		float bestSegScore = -1.0f;
+		for (const auto& seg : availableRegions) {
+			float segScore = 0.0f;
+			switch (seg.type) {
+			case TileType::City: segScore = 10.0f; break;
+			case TileType::Road: segScore = 5.0f; break;
+			case TileType::Monastery: segScore = 7.0f; break;
+			case TileType::Field: segScore = 3.0f; break;
+			default: break;
+			}
+			if (segScore > bestSegScore) {
+				bestSegScore = segScore;
+				bestSeg = seg;
+			}
+		}
+
+		const auto& origSegs = rotatedTile.getSegments();
+		for (int i = 0; i < static_cast<int>(origSegs.size()); ++i) {
+			if (origSegs[i].type == bestSeg.type) {
+				eval.aiMove.segmentIndex = i;
+				break;
+			}
+		}
 	}
 
 	eval.score = eval.immediateReward + eval.potentialReward + bonus;
+	eval.aiMove.score = eval.score;
+
+
 	return eval;
 }
 

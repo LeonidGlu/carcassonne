@@ -118,9 +118,25 @@ std::vector<Meeple> TypedRegion::getMeeples(int segmentID) const {
 	return it->second;
 }
 
+std::vector<Meeple> TypedRegion::getMeeplesByRoot(int root) const {
+	auto it = meeples.find(root);
+	if (it == meeples.end()) {
+		return {};
+	}
+	return it->second;
+}
+
 void TypedRegion::clearMeeples(int segmentID) {
 	int root = uf.find(segmentID);
 	meeples.erase(root);
+}
+
+std::vector<int> TypedRegion::getAllRoots() const {
+	std::vector<int> roots;
+	for (const auto& root : regions) {
+		roots.push_back(root.first);
+	}
+	return roots;
 }
 
 void TypedRegion::transferMeeples(int from, int to) {
