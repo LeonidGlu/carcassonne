@@ -23,7 +23,8 @@ namespace TerminalColor {
 		"\033[92m", //1green field
 		"\033[93m", //2yellow road
 		"\033[94m", //3blue monastery
-		"\033[90m" //4gray crossroad
+		"\033[90m", //4gray crossroad
+		"\033[36m" 
 	};
 
 	inline std::string getPlayerColor(int playerIndex) {
@@ -37,6 +38,7 @@ namespace TerminalColor {
 		case TileType::Road: return COLORS[2];
 		case TileType::Monastery: return COLORS[3];
 		case TileType::Crossroad: return COLORS[4];
+		case TileType::River: return COLORS[5];
 		default: return RESET;
 		}
 	}

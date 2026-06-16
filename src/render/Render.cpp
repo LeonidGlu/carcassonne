@@ -7,6 +7,7 @@ char Render::getSymbol(TileType type) const {
 		case TileType::Monastery: return 'M';
 		case TileType::Road: return 'R';
 		case TileType::Crossroad: return 'X';
+		case TileType::River: return '~';
 		default: return '?';
 	}
 }

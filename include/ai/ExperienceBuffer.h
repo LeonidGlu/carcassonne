@@ -14,12 +14,13 @@ struct Experience {
 
 class ExperienceBuffer {
 public:
-	explicit ExperienceBuffer(size_t capacity = 200000);
+	explicit ExperienceBuffer(size_t capacity = 4000000);
 
 	void add(const std::vector<float>& state, float reward);
 	void add(const Experience& exp);
 
 	std::vector<Experience> sample(size_t batchSize);
+	std::vector<Experience> getAllSamples() const;
 	
 	size_t size() const;
 	bool isEmpty() const;

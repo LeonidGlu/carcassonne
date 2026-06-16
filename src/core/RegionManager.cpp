@@ -80,17 +80,18 @@ void RegionManager::updateRegionGraph(Tile& tile) {
 		{ TilePosition::SE, { TilePosition::E,  TilePosition::S,  TilePosition::C } }
 	};
 
-	// Добавляем узлы для всех регионов нового тайла
+
 	for (const Segment& seg : tile.getSegments()) {
 		if (seg.id < 0) continue;
 		if (seg.type == TileType::Crossroad) continue;
 		if (seg.type == TileType::Monastery) continue;
+		if (seg.type == TileType::River) continue;
 
 		int root = getRegion(seg.type).getRoot(seg.id);
 		regionGraph.addNode(encodedRegion(seg.type, root));
 	}
 
-	// Добавляем рёбра между реально соседними сегментами разных типов
+
 	for (auto& neighbors : adjacentPositions) {
 		int segIdxA = tile.getSegmentIndex(neighbors.first);
 		const Segment& segA = tile.getSegment(segIdxA);
@@ -98,6 +99,7 @@ void RegionManager::updateRegionGraph(Tile& tile) {
 		if (segA.id < 0) continue;
 		if (segA.type == TileType::Crossroad) continue;
 		if (segA.type == TileType::Monastery) continue;
+		if (segA.type == TileType::River) continue;
 
 		for (TilePosition neighborPos : neighbors.second) {
 			int segIdxB = tile.getSegmentIndex(neighborPos);
@@ -106,6 +108,7 @@ void RegionManager::updateRegionGraph(Tile& tile) {
 			if (segB.id < 0) continue;
 			if (segB.type == TileType::Crossroad) continue;
 			if (segB.type == TileType::Monastery) continue;
+			if (segB.type == TileType::River) continue;
 			if (segA.type == segB.type) continue;
 
 			int rootA = getRegion(segA.type).getRoot(segA.id);
@@ -125,6 +128,9 @@ void RegionManager::initializeSegments(Tile& tile) {
 			continue;
 		}
 		if (i.type == TileType::Crossroad) {
+			continue;
+		}
+		if (i.type == TileType::River) {
 			continue;
 		}
 		i.id = getRegion(i.type).addElement();
@@ -155,6 +161,9 @@ void RegionManager::connectWithNeighbors(Tile& tile, Position pos, const Board& 
 		if (segment.type == TileType::Monastery) {
 			continue;
 		}
+		if (segment.type == TileType::River) {
+			continue;
+		}
 		if (segment.type == TileType::Crossroad) {
 			continue;
 		}
@@ -167,9 +176,9 @@ void RegionManager::connectWithNeighbors(Tile& tile, Position pos, const Board& 
 		 
 		UniteResult result = getRegion(segment.type).unite(segment.id, neighborSegment.id);
 
-		if (result.merged) {
+		/*if (result.merged) {
 
-		}
+		}*/
 	}
 }
 
@@ -186,6 +195,9 @@ void RegionManager::updateRegionInfo(Tile& tile, Position pos, const Board& boar
 		const Segment& seg = tile.getSegment(segIndex);
 
 		if (seg.type == TileType::Field) {
+			continue;
+		}
+		if (seg.type == TileType::River) {
 			continue;
 		}
 		if (seg.type == TileType::Monastery) {

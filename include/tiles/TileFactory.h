@@ -5,9 +5,13 @@
 
 class TileFactory {
 public:
-	static Tile create(const std::string& name);
+	static Tile createDefault(const std::string& name);
+	static Tile createRiver(const std::string& name);
 
 private:
-	static Tile createTile(const TileData& data);
-	static const TileData& findData(const std::string& name);
+	static Tile createDefaultTile(const TileData& data);
+	static const TileData& findDefaultData(const std::string& name);
+
+	static Tile createRiverTile(const TileData& data);
+	static const TileData& findRiverData(const std::string& name);
 };

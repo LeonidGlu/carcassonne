@@ -1,30 +1,58 @@
 #include "game/Game.h"
 #include <iostream>
-#include <limits>
 
 int main() {
-	try {
-		std::cout << "Carcassonne\n\n";
-		std::cout << "Number of players (2 - 5): ";
+    std::cout << "========================================\n";
+    std::cout << "          CARCASSONNE\n";
+    std::cout << "========================================\n\n";
 
-		int playerCount;
+    std::cout << "Select game mode:\n";
+    std::cout << "[1] Human vs Human\n";
+    std::cout << "[2] Human vs Neural AI\n";
+    std::cout << "[3] Human vs Heuristic AI\n";
+    std::cout << "[4] Neural AI vs Heuristic AI\n";
+    std::cout << "Your choice: ";
 
-		while (true) {
-			if (std::cin >> playerCount && playerCount >= 2 && playerCount <= 5) {
-				break;
-			}
-			std::cout << "Incorrect input\n Enter a number from 2 to 5: ";
-			std::cin.clear();
-			std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-		}
+    int mode;
+    std::cin >> mode;
 
-		Game game(playerCount);
-		game.run();
-	}
-	catch (const std::exception& e) {
-		std::cerr << "\nError! " << e.what() << "\n";
-		return 1;
-	}
+    try {
+        switch (mode) {
+        case 1: {
+            Game game(2);
+            game.run();
+            break;
+        }
+        case 2: {
+            Game game(2);
+            game.setPlayerType(1, PlayerType::NeuralAI);
+            game.loadNeuralModel("data/models/model7.net");
+            game.run();
+            break;
+        }
+        case 3: {
+            Game game(2);
+            game.setPlayerType(1, PlayerType::HeuristicAI);
+            game.run();
+            break;
+        }
+        case 4: {
+            Game game(2);
+            game.setPlayerType(0, PlayerType::NeuralAI);
+            game.setPlayerType(1, PlayerType::HeuristicAI);
+            game.loadNeuralModel("data/models/model7.net");
+            game.run();
+            break;
+        }
+        default:
+            std::cout << "Invalid choice!\n";
+            return 1;
+        }
+    }
+    catch (const std::exception& e) {
+        std::cerr << "Error: " << e.what() << "\n";
+        return 1;
+    }
 
-	return 0;
+    return 0;
 }

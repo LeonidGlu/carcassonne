@@ -10,11 +10,28 @@ Game::Game(int playerCount) {
 		std::string name;
 		std::cin >> name;
 		players.emplace_back(name);
+		playerTypes.push_back(PlayerType::Human);
+	}
+}
+
+void Game::setPlayerType(int playerIndex, PlayerType pType) {
+	playerTypes[playerIndex] = pType;
+}
+
+void Game::loadNeuralModel(const std::string& modelFile) {
+	neuralEvaluator = std::make_unique<NeuralEvaluator>(modelFile);
+
+	if(neuralEvaluator && !neuralEvaluator->isReady()) {
+		std::cerr << "Warning: Neural model not ready after loading\n";
 	}
 }
 
 void Game::run() {
 	placeStartTile();
+
+	while (!deck.isRiverEmpty()) {
+		playRiverTurn();
+	}
 
 	while (!deck.isEmpty()) {
 		playTurn();
@@ -25,7 +42,7 @@ void Game::run() {
 }
 
 void Game::placeStartTile() {
-	Tile startTile = TileFactory::create("StartTile");
+	Tile startTile = TileFactory::createRiver("StartRiver");
 
 	std::vector<ClosedRegion> closedRegion;
 	gameState.placeTile(startTile, { 0, 0 });
@@ -35,35 +52,200 @@ void Game::placeStartTile() {
 void Game::playTurn() {
 	Player& player = currentPlayerRef();
 
-	renderCurrentBoard(players);
+	if (!isCurrentPlayerAI()) {
+		renderCurrentBoard(players);
+	}
 
 	std::cout << "--------------------------\n";
-	std::cout << player.getName() << "'s turn\n";
-	std::cout << "There are still tiles left in the deck: " << deck.remaining() << "\n";
+	std::cout << (isCurrentPlayerAI() ? "[AI] " : "")
+		<< player.getName() << "'s turn\n";
+	std::cout << "Tiles remaining: " << deck.remaining() << "\n";
 	std::cout << "--------------------------\n";
 
 	Tile tile = deck.draw();
-	render.renderTile(tile);
-	
 
-	Move move = getPlayerMove(tile);
-
-	for (int i = 0; i < move.rotation; ++i) {
-		tile.rotate();
+	if (!isCurrentPlayerAI()) {
+		render.renderTile(tile);
 	}
 
-	if (!gameState.placeTile(tile, move.pos)) {
-		std::cout << "Errror! Can't place tile!\n";
-		return;
+	PlayerType pType = playerTypes[currentPlayer];
+	Position placedPos = { 0,0 };
+	if (pType == PlayerType::Human) {
+		Move move = getHumanMove(tile);
+		placedPos = move.pos;
+		for (int i = 0; i < move.rotation; ++i) {
+			tile.rotate();
+		}
+
+		if (!gameState.placeTile(tile, move.pos)) {
+			std::cout << "Error! Can't place tile\n";
+			return;
+		}
+
+		handleHumanMeeple(gameState.getBoard().getTile(move.pos), move.pos);
+	}
+	else {
+		AIMove aiMove = (pType == PlayerType::NeuralAI) ? getNeuralAIMove(tile) : getHeuristicAIMove(tile);
+		placedPos = aiMove.move.pos;
+
+		Tile rotatedTile = tile;
+		for (int i = 0; i < aiMove.move.rotation; ++i) {
+			rotatedTile.rotate();
+		}
+
+		if (!gameState.placeTile(tile, aiMove.move.pos)) {
+			std::cout << "Error! Can't place tile\n";
+			return;
+		}
+
+		std::cout << (pType == PlayerType::NeuralAI ? "[NeuralAI]" : "[HeuristicAI]") << " placed at (" << aiMove.move.pos.x << "," << aiMove.move.pos.y << ")" << " rot=" << aiMove.move.rotation << "\n";
+		handleAIMeeple(gameState.getBoard().getTile(aiMove.move.pos), aiMove.move.pos, aiMove.segmentIndex);
 	}
 
-	handleMeeple(gameState.getBoard().getTile(move.pos), move.pos);
-
-	std::vector<ClosedRegion> closed = gameState.checkAndCloseRegions(move.pos);
-
+	std::vector<ClosedRegion> closed = gameState.checkAndCloseRegions(placedPos);
 	processClosedRegions(closed);
 
-	renderCurrentBoard(players);
+	if (!isCurrentPlayerAI()) {
+		renderCurrentBoard(players);
+	}
+}
+
+void Game::playRiverTurn() {
+	Player& player = currentPlayerRef();
+
+	if (!isCurrentPlayerAI()) {
+		renderCurrentBoard(players);
+	}
+
+	std::cout << "--------------------------\n";
+	std::cout << (isCurrentPlayerAI() ? "[AI] " : "")
+		<< player.getName() << "'s turn\n";
+	std::cout << "Tiles remaining: " << deck.remaining() << "\n";
+	std::cout << "--------------------------\n";
+
+	Tile tile = deck.drawRiver();
+
+	if (!isCurrentPlayerAI()) {
+		render.renderTile(tile);
+	}
+
+	PlayerType pType = playerTypes[currentPlayer];
+	Position placedPos = { 0,0 };
+	if (pType == PlayerType::Human) {
+		Move move = getHumanMove(tile);
+		placedPos = move.pos;
+		for (int i = 0; i < move.rotation; ++i) {
+			tile.rotate();
+		}
+
+		if (!gameState.placeTile(tile, move.pos)) {
+			std::cout << "Error! Can't place tile\n";
+			return;
+		}
+
+	}
+	else {
+		AIMove aiMove = (pType == PlayerType::NeuralAI) ? getNeuralAIMove(tile) : getHeuristicAIMove(tile);
+		placedPos = aiMove.move.pos;
+
+		Tile rotatedTile = tile;
+		for (int i = 0; i < aiMove.move.rotation; ++i) {
+			rotatedTile.rotate();
+		}
+
+		if (!gameState.placeTile(tile, aiMove.move.pos)) {
+			std::cout << "Error! Can't place tile\n";
+			return;
+		}
+
+		std::cout << (pType == PlayerType::NeuralAI ? "[NeuralAI]" : "[HeuristicAI]") << " placed at (" << aiMove.move.pos.x << "," << aiMove.move.pos.y << ")" << " rot=" << aiMove.move.rotation << "\n";
+	}
+
+	std::vector<ClosedRegion> closed = gameState.checkAndCloseRegions(placedPos);
+	processClosedRegions(closed);
+
+	if (!isCurrentPlayerAI()) {
+		renderCurrentBoard(players);
+	}
+
+}
+
+Move Game::getHumanMove(const Tile& tile) {
+	while (true) {
+		int rotation = askRotation();
+
+		Tile rotatedTile = tile;
+		for (int i = 0; i < rotation; ++i) {
+			rotatedTile.rotate();
+		}
+
+		std::vector<Move> moves =
+			gameState.getValidPositions(rotatedTile);
+
+		if (moves.empty()) {
+			std::cout << "No valid moves for this rotation.\n"
+				<< "Try another rotation.\n";
+			continue;
+		}
+
+		render.renderBoardWithMoves(gameState.getBoard(), moves);
+		render.renderTile(rotatedTile);
+
+		Move selected = askPosition(moves);
+		selected.rotation = rotation;
+		return selected;
+	}
+}
+
+AIMove Game::getHeuristicAIMove(const Tile& tile) {
+	GameStateSnapshot snapshot(gameState);
+	const auto& moves = snapshot.getValidMoves(tile);
+
+	if (moves.empty()) {
+		return AIMove{ {0,0}, 0 };
+	}
+
+	HeuristicEvaulator evaluator;
+	AIMove bestAIMove(moves[0]);
+	float bestScore = -99999.0f;
+
+	for (const auto& move : moves) {
+		auto eval = evaluator.evalute(snapshot, tile, move, currentPlayer);
+		if (eval.isLegal && eval.score > bestScore) {
+			bestScore = eval.score;
+			bestAIMove = eval.aiMove;
+		}
+	}
+
+	return bestAIMove;
+}
+
+AIMove Game::getNeuralAIMove(const Tile& tile) {
+	if (!neuralEvaluator || !neuralEvaluator->isReady()) {
+		std::cerr << "WARNING: NeuralEvaluator not ready!" << " Falling back to heuristic.\n";
+		return getHeuristicAIMove(tile);
+	}
+
+	neuralEvaluator->setContext(players, deck);
+	GameStateSnapshot snapshot(gameState);
+	const auto& moves = snapshot.getValidMoves(tile);
+
+	if (moves.empty()) {
+		return AIMove{ {0,0}, 0 };
+	}
+
+	AIMove bestAIMove(moves[0]);
+	float bestScore = -99999.0f;
+
+	for (const auto& move : moves) {
+		auto eval = neuralEvaluator->evalute(snapshot, tile, move, currentPlayer);
+		if (eval.isLegal && eval.score > bestScore) {
+			bestScore = eval.score;
+			bestAIMove = eval.aiMove;
+		}
+	}
+
+	return bestAIMove;
 }
 
 void Game::nextPlayer() {
@@ -167,30 +349,7 @@ void Game::calcFinalScores() {
 }
 
 Move Game::getPlayerMove(const Tile& tile) {
-	while (true) {
-		int rotation = askRotation();
-
-		Tile rotatedTile = tile;
-		for (int i = 0; i < rotation; ++i) {
-			rotatedTile.rotate();
-		}
-
-		std::vector<Move> moves = gameState.getValidPositions(rotatedTile);
-
-		if (moves.empty()) {
-			std::cout << "There are no acceptable moves for such a tile rotation\n" << "Try another rotation\n";
-			continue;
-		}
-
-		//render.clearScreen();
-		render.renderBoardWithMoves(gameState.getBoard(), moves);
-		render.renderTile(rotatedTile);
-
-		Move selected = askPosition(moves);
-		selected.rotation = rotation;
-
-		return selected;
-	}
+	return getHumanMove(tile);
 }
 
 int Game::askRotation() const {
@@ -258,7 +417,7 @@ void Game::processClosedRegions(const std::vector<ClosedRegion>& closedRegions) 
 	}
 }
 
-void Game::handleMeeple(const Tile& tile, Position pos) {
+void Game::handleHumanMeeple(const Tile& tile, Position pos) {
 	Player& player = currentPlayerRef();
 
 	if (!player.hasMeeple()) {
@@ -291,6 +450,33 @@ void Game::handleMeeple(const Tile& tile, Position pos) {
 	player.placeMeeple();
 	gameState.placeMeeple(regions[choise], pos, currentPlayer);
 	std::cout << "Meeple placed!\n";
+}
+
+void Game::handleAIMeeple(const Tile& tile, Position pos, int segmentIndex) {
+	Player& player = currentPlayerRef();
+
+	if (!player.hasMeeple()) {
+		return;
+	}
+	if (segmentIndex < 0) {
+		return;
+	}
+
+	const auto& segs = tile.getSegments();
+	if (segmentIndex >= static_cast<int>(segs.size())) {
+		return;
+	}
+
+	TileType targetType = segs[segmentIndex].type;
+	for (const auto& seg : tile.getSegments()) {
+		if (seg.type == targetType && seg.id >= 0) {
+			gameState.placeMeeple(seg, pos, currentPlayer);
+			player.placeMeeple();
+			
+			std::cout << "[AI] Placed meeple on " << seg.type << "\n";
+			break;
+		}
+	}
 }
 
 int Game::askMeeple(const std::vector<Segment>& regions) const {
@@ -345,7 +531,7 @@ void Game::renderMeepleInfo() const {
 }
 
 void Game::renderCurrentBoard(const std::vector<Player>& players) const {
-	//render.clearScreen();
+	render.clearScreen();
 	render.renderBoard(gameState.getBoard());
 	renderMeepleInfo();
 	render.renderScores(players);
@@ -353,4 +539,8 @@ void Game::renderCurrentBoard(const std::vector<Player>& players) const {
 
 Player& Game::currentPlayerRef() {
 	return players[currentPlayer];
+}
+
+bool Game::isCurrentPlayerAI() {
+	return playerTypes[currentPlayer] != PlayerType::Human;
 }

@@ -232,3 +232,7 @@ float HeuristicEvaulator::evaluteMonasteryValue(const RegionManager& regions, Po
 std::string HeuristicEvaulator::getName() const {
 	return "HeuristicEvaulator";
 }
+
+std::unique_ptr<IEvaluator> HeuristicEvaulator::clone() const {
+	return std::make_unique<HeuristicEvaulator>();
+}

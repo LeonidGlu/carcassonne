@@ -162,3 +162,15 @@ bool ExperienceBuffer::isFull() const {
 size_t ExperienceBuffer::getCapacity() const {
 	return capacity;
 }
+
+std::vector<Experience> ExperienceBuffer::getAllSamples() const {
+    std::vector<Experience> result;
+    result.reserve(actualSize);
+
+    size_t startIdx = (head + capacity - actualSize) % capacity;
+    for (size_t i = 0; i < actualSize; ++i) {
+        size_t realIdx = (startIdx + i) % capacity;
+        result.push_back(buffer[realIdx]);
+    }
+    return result;
+}

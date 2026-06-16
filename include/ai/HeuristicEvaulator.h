@@ -6,6 +6,7 @@ class HeuristicEvaulator : public IEvaluator {
 public:
 	MoveEvalution evalute(const GameStateSnapshot& snapshot, const Tile& tile, const Move& move, int playerIndex) override;
 	std::string getName() const override;
+	std::unique_ptr<IEvaluator> clone() const override;
 
 private:
 	float evaluteCityValue(const RegionManager& regions, int segmentID, int playerIndex) const;

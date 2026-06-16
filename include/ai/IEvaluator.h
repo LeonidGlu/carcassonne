@@ -1,6 +1,7 @@
 #pragma once
 #include "core/MoveGenerator.h"
 #include "ai/AIMove.h"
+#include <memory>
 
 struct MoveEvalution {
 	AIMove aiMove;
@@ -16,4 +17,5 @@ public:
 	virtual ~IEvaluator() = default;
 	virtual MoveEvalution evalute(const class GameStateSnapshot& snapshot, const Tile& tile, const Move& move, int playerIndex) = 0;
 	virtual std::string getName() const = 0;
+	virtual std::unique_ptr<IEvaluator> clone() const = 0;
 };

@@ -10,12 +10,20 @@ public:
 	Deck();
 		
 	Tile draw();
+	Tile drawRiver();
+
 	bool isEmpty() const;
+	bool isRiverEmpty() const;
+
+	int remainingRivers() const;
 	int remaining() const;
 
 private:
 	std::vector<Tile> tiles;
+	std::vector<Tile> riverTiles;
 	int currentIndex = 0;
+	int currentRiverIndex = 0;
 
 	void shuffle();
+	void shuffleRiver();
 };

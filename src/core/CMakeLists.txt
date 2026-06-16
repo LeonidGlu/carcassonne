@@ -6,7 +6,7 @@ add_library(core
 	RegionManager.cpp
 	ScoreCalculator.cpp 
 	TypedRegion.cpp
-)
+	RiverValidator.cpp)
 
 target_include_directories(core
 	PUBLIC

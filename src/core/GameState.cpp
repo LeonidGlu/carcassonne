@@ -38,6 +38,9 @@ std::vector<Segment> GameState::getAvailableRegions(const Tile& tile) const {
 	std::set<std::pair<TileType, int>> visitedRoots;
 
 	for (const Segment& seg : tile.getSegments()) {
+		if (seg.type == TileType::River) {
+			continue;
+		}
 		if (seg.type == TileType::Crossroad) {
 			continue;
 		}
@@ -65,6 +68,9 @@ std::vector<ClosedRegion> GameState::checkAndCloseRegions(Position pos) {
 	std::set<std::pair<TileType, int>> processed;
 
 	for (const Segment& seg : placedTile.getSegments()) {
+		if (seg.type == TileType::River) {
+			continue;
+		}
 		if (seg.type == TileType::Field) {
 			continue;
 		}

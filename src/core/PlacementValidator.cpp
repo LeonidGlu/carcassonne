@@ -10,6 +10,11 @@ bool PlacementValidator::canPlace(const Tile& tile, Position pos, const Board& b
 	if (!hasNeighbor(pos, board)) {
 		return false;
 	}
+
+	if (tileHasRiver(tile)) {
+		return riverValidator.canPlaceRiver(tile, pos, board);
+	}
+
 	return edgesMatch(tile, pos, board);
 }
 
@@ -45,4 +50,15 @@ bool PlacementValidator::edgesMatch(const Tile& tile, Position pos, const Board&
 		}
 	}
 	return true;
+}
+
+bool PlacementValidator::tileHasRiver(const Tile& tile) const {
+	const auto& segments = tile.getSegments();
+	for (const auto& seg : segments) {
+		if (seg.type == TileType::River) {
+			return true;
+		}
+	}
+
+	return false;
 }

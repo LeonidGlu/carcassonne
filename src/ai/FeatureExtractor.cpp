@@ -5,10 +5,10 @@ std::vector<float> FeatureExtractor::extract(const GameState& state, const std::
 	std::vector<float> features;
 	features.reserve(FEATURE_COUNT);
 
-	addGlobalFeature(state, deck, features);
+	addGlobalFeature(state.getBoard(), deck, features);
 	addPlayerFeature(players, playerIndex, features);
 	addBoardFeature(state.getBoard(), features);
-	addRegionFeature(state, playerIndex, features);
+	addRegionFeature(state.getBoard(), state.getRegionManager(), playerIndex, features);
 
 	if (features.size() != FEATURE_COUNT) {
 		std::cerr << "WARMIMG: Features count mismatch! " << "Expected: " << FEATURE_COUNT << " got " << features.size() << "\n";
@@ -29,12 +29,92 @@ std::vector<float> FeatureExtractor::extract(const GameState& state, const std::
 	return features;
 }
 
-//std::vector<float> FeatureExtractor::extractWithMove(const GameState& state, const Move& move, int playerIndex) const {
-//
-//}
+std::vector<float> FeatureExtractor::extractFromSnapshot(const GameStateSnapshot& snapshot, const std::vector<Player>& players, int playerIndex, const Deck& deck) const {
+	std::vector<float> features;
+	features.reserve(FEATURE_COUNT);
 
-void FeatureExtractor::addGlobalFeature(const GameState& state, const Deck& deck, std::vector<float>& out) const {
-	const auto& board = state.getBoard();
+	addGlobalFeature(snapshot.getBoard(), deck, features);
+	addPlayerFeature(players, playerIndex, features);
+	addBoardFeature(snapshot.getBoard(), features);
+	addRegionFeature(snapshot.getBoard(), snapshot.getRegion(), playerIndex, features);
+
+	if (features.size() != FEATURE_COUNT) {
+		std::cerr << "WARMIMG: Features count mismatch! " << "Expected: " << FEATURE_COUNT << " got " << features.size() << "\n";
+	}
+
+	while (features.size() < FEATURE_COUNT) {
+		features.push_back(0.0f);
+	}
+
+	if (features.size() > FEATURE_COUNT) {
+		features.resize(FEATURE_COUNT);
+	}
+
+	if (features.empty()) {
+		std::cerr << "ERROR: extract() returned empty vector!\n";
+	}
+
+	return features;
+}
+
+std::vector<float> FeatureExtractor::extractAfterMove(const GameStateSnapshot& snapshot, const std::vector<Player>& players, int playerIndex, const Deck& deck, const Tile& tile, const Move& move, Board* outBoard, RegionManager* outRM) const {
+	Board boardCopy = snapshot.getBoard();
+	RegionManager rmCopy = snapshot.getRegion();
+
+	Tile rotatedTile = tile;
+	for (int i = 0; i < move.rotation; ++i) {
+		rotatedTile.rotate();
+	}
+
+	rmCopy.onTilePlaced(rotatedTile, move.pos, boardCopy);
+	boardCopy.setTile(move.pos, rotatedTile);
+
+	std::vector<float> features;
+	features.reserve(FEATURE_COUNT);
+
+	addGlobalFeature(boardCopy, deck, features);
+	addPlayerFeature(players, playerIndex, features);
+	addBoardFeature(boardCopy, features);
+	addRegionFeature(boardCopy, rmCopy, playerIndex, features);
+
+	while (features.size() < FEATURE_COUNT) {
+		features.push_back(0.0f);
+	}
+
+	if (features.size() > FEATURE_COUNT) {
+		features.resize(FEATURE_COUNT);
+	}
+
+	if (outBoard) {
+		*outBoard = std::move(boardCopy);
+	}
+	if (outRM) {
+		*outRM = std::move(rmCopy);
+	}
+
+	return features;
+}
+
+std::vector<float> FeatureExtractor::extractFromBoardAndRM(const Board& board, const RegionManager& rm, const std::vector<Player>& players, int playerIndex, const Deck& deck) const {
+	std::vector<float> features;
+	features.reserve(FEATURE_COUNT);
+	addGlobalFeature(board, deck, features);
+	addPlayerFeature(players, playerIndex, features);
+	addBoardFeature(board, features);
+	addRegionFeature(board, rm, playerIndex, features);
+
+	while (features.size() < FEATURE_COUNT) {
+		features.push_back(0.0f);
+	}
+
+	if (features.size() > FEATURE_COUNT) {
+		features.resize(FEATURE_COUNT);
+	}
+
+	return features;
+}
+
+void FeatureExtractor::addGlobalFeature(const Board& board, const Deck& deck, std::vector<float>& out) const {
 	int tileCount = board.getAllTiles().size();
 	int totalTiles = tileCount + deck.remaining();
 
@@ -189,12 +269,10 @@ void FeatureExtractor::addBoardFeature(const Board& board, std::vector<float>& o
 	}
 }
 
-void FeatureExtractor::addRegionFeature(const GameState& state, int playerIndex, std::vector<float>& out) const {
-	const auto& rm = state.getRegionManager();
+void FeatureExtractor::addRegionFeature(const Board& board, const RegionManager& rm, int playerIndex, std::vector<float>& out) const {
 	const auto& cityRegion = rm.getRegion(TileType::City);
 	const auto& roadRegion = rm.getRegion(TileType::Road);
 	const auto& fieldRegion = rm.getRegion(TileType::Field);
-	const auto& board = state.getBoard();
 
 	int totalCities = 0;
 	int myCities = 0;

@@ -57,8 +57,8 @@ void Tile::debug() const {
         "SW", "S ", "SE"
     } };
 
-    static const std::array<std::string, 5> typeNames = { {
-        "Road", "City", "Mnst", "Fild", "Crss"
+    static const std::array<std::string, 6> typeNames = { {
+        "Road", "City", "Mnst", "Fild", "Crss", "Rvr"
     } };
 
     std::cout << "  Tile:\n";
