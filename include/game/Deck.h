@@ -18,6 +18,8 @@ public:
 	int remainingRivers() const;
 	int remaining() const;
 
+	Tile peekRandom(std::mt19937& rng, bool riverFase = false) const;
+
 private:
 	std::vector<Tile> tiles;
 	std::vector<Tile> riverTiles;

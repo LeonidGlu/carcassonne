@@ -94,3 +94,24 @@ void Deck::shuffleRiver() {
         std::shuffle(riverTiles.begin(), riverTiles.end() - 1, rng);
     }
 }
+
+Tile Deck::peekRandom(std::mt19937& rng, bool riverFase) const {
+    if (riverFase) {
+        if (isRiverEmpty()) {
+            throw std::runtime_error("Cannot draw: river deck is empty!");
+        }
+        int remainingCount = remainingRivers();
+        std::uniform_int_distribution<int> dist(0, remainingCount - 1);
+        int offset = dist(rng);
+        return riverTiles[currentRiverIndex + offset];
+    }
+
+    if (isEmpty()) {
+        throw std::runtime_error("Cannot draw: deck is empty!");
+    }
+    int remainingCount = remaining();
+    std::uniform_int_distribution<int> dist(0, remainingCount - 1);
+    int offset = dist(rng);
+    return tiles[currentIndex + offset];
+
+}

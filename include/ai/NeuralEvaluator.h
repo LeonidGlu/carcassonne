@@ -15,6 +15,11 @@ public:
 	std::string getName() const override;
 	std::unique_ptr<IEvaluator> clone() const override;
 
+	NeuralTrainer& getTrainer();
+	const NeuralTrainer& getTrainer() const;
+	FeatureExtractor& getExtractor();
+	const FeatureExtractor& getExtractor() const;
+	
 	bool isReady() const;
 
 	void setContext(const std::vector<Player>& players, const Deck& deck);

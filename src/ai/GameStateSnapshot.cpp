@@ -7,8 +7,15 @@ GameStateSnapshot::GameStateSnapshot(const GameState& state)
 	regionManager(state.getRegionManager()),
 	scoreCalculator(regionManager, board),
 	evaluator(std::make_unique<HeuristicEvaulator>())
-{
-}
+{}
+
+GameStateSnapshot::GameStateSnapshot(const Board& board, const RegionManager& rm, const PlacementValidator& validator) 
+	: board(board),
+	validator(validator),
+	regionManager(rm),
+	scoreCalculator(regionManager, board),
+	evaluator(std::make_unique<HeuristicEvaulator>())
+{}
 
 void GameStateSnapshot::setEvaluator(std::unique_ptr<IEvaluator> eval) {
 	evaluator = std::move(eval);

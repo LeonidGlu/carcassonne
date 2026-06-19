@@ -7,6 +7,7 @@
 #include "tiles/TileFactory.h"
 #include "ai/NeuralEvaluator.h"
 #include "ai/HeuristicEvaulator.h"
+#include "ai/MCTSWithNN.h"
 #include "ai/AIMove.h"
 #include <vector>
 #include <string>
@@ -16,7 +17,8 @@
 enum class PlayerType {
 	Human,
 	NeuralAI,
-	HeuristicAI
+	HeuristicAI,
+	MCTSAI
 };
 
 class Game {
@@ -50,6 +52,7 @@ private:
 	Move getHumanMove(const Tile& tile);
 	AIMove getHeuristicAIMove(const Tile& tile);
 	AIMove getNeuralAIMove(const Tile& tile);
+	AIMove getMCTSAIMove(const Tile& tile);
 
 	int askRotation() const;
 	Move askPosition(const std::vector<Move>& moves) const;

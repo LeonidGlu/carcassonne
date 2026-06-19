@@ -85,7 +85,17 @@ void Game::playTurn() {
 		handleHumanMeeple(gameState.getBoard().getTile(move.pos), move.pos);
 	}
 	else {
-		AIMove aiMove = (pType == PlayerType::NeuralAI) ? getNeuralAIMove(tile) : getHeuristicAIMove(tile);
+		AIMove aiMove;
+		if (pType == PlayerType::NeuralAI) {
+			aiMove = getNeuralAIMove(tile);
+		}
+		else if (pType == PlayerType::MCTSAI) {
+			aiMove = getMCTSAIMove(tile);
+		}
+		else {
+			aiMove = getHeuristicAIMove(tile);
+		}
+
 		placedPos = aiMove.move.pos;
 
 		Tile rotatedTile = tile;
@@ -98,7 +108,7 @@ void Game::playTurn() {
 			return;
 		}
 
-		std::cout << (pType == PlayerType::NeuralAI ? "[NeuralAI]" : "[HeuristicAI]") << " placed at (" << aiMove.move.pos.x << "," << aiMove.move.pos.y << ")" << " rot=" << aiMove.move.rotation << "\n";
+		std::cout << (pType == PlayerType::NeuralAI ? "[NeuralAI]" : pType == PlayerType::MCTSAI ? "[MCTSAI]" : "[HeuristicAI]") << " placed at (" << aiMove.move.pos.x << "," << aiMove.move.pos.y << ")" << " rot=" << aiMove.move.rotation << "\n";
 		handleAIMeeple(gameState.getBoard().getTile(aiMove.move.pos), aiMove.move.pos, aiMove.segmentIndex);
 	}
 
@@ -246,6 +256,21 @@ AIMove Game::getNeuralAIMove(const Tile& tile) {
 	}
 
 	return bestAIMove;
+}
+
+AIMove Game::getMCTSAIMove(const Tile& tile) {
+	if (!neuralEvaluator || !neuralEvaluator->isReady()) {
+		std::cerr << "WARNING: MCTS requires neural network! Falling back to heuristic.\n";
+		return getHeuristicAIMove(tile);
+	}
+	MCTSWithNN mcts(&neuralEvaluator->getTrainer(), &neuralEvaluator->getExtractor(), gameState.getValidator(), 100, 5);
+	Move bestMove = mcts.search(gameState.getBoard(), gameState.getRegionManager(), tile, players, deck, currentPlayer);
+
+	if (bestMove.pos.x == 0 && bestMove.pos.y == 0 && bestMove.rotation == 0) {
+		return getHeuristicAIMove(tile);
+	}
+
+	return AIMove(bestMove);
 }
 
 void Game::nextPlayer() {

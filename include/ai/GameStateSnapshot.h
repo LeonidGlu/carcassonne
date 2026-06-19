@@ -7,6 +7,7 @@
 class GameStateSnapshot {
 public:
 	explicit GameStateSnapshot(const GameState& state);
+	GameStateSnapshot(const Board& board, const RegionManager& rm, const PlacementValidator& validator);
 	~GameStateSnapshot() = default;
 
 	GameStateSnapshot(const GameStateSnapshot&) = delete;

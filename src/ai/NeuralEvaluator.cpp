@@ -321,3 +321,19 @@ float NeuralEvaluator::scoreMeepleSegment(const GameStateSnapshot& snapshot, con
 
     return value;
 }
+
+NeuralTrainer& NeuralEvaluator::getTrainer() {
+    return *trainer;
+}
+
+const NeuralTrainer& NeuralEvaluator::getTrainer() const {
+    return *trainer;
+}
+
+FeatureExtractor& NeuralEvaluator::getExtractor() {
+    return extractor;
+}
+
+const FeatureExtractor& NeuralEvaluator::getExtractor() const {
+    return extractor;
+}

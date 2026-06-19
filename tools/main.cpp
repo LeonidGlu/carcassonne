@@ -11,6 +11,8 @@ int main() {
     std::cout << "[2] Human vs Neural AI\n";
     std::cout << "[3] Human vs Heuristic AI\n";
     std::cout << "[4] Neural AI vs Heuristic AI\n";
+    std::cout << "[5] Human vs MCTS AI\n";
+    std::cout << "[6] MCTS AI vs Heuristic AI\n";
     std::cout << "Your choice: ";
 
     int mode;
@@ -39,6 +41,21 @@ int main() {
         case 4: {
             Game game(2);
             game.setPlayerType(0, PlayerType::NeuralAI);
+            game.setPlayerType(1, PlayerType::HeuristicAI);
+            game.loadNeuralModel("data/models/model7.net");
+            game.run();
+            break;
+        }
+        case 5: {
+            Game game(2);
+            game.setPlayerType(1, PlayerType::MCTSAI);
+            game.loadNeuralModel("data/models/model7.net");
+            game.run();
+            break;
+        }
+        case 6: {
+            Game game(2);
+            game.setPlayerType(0, PlayerType::MCTSAI);
             game.setPlayerType(1, PlayerType::HeuristicAI);
             game.loadNeuralModel("data/models/model7.net");
             game.run();
