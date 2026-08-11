@@ -285,8 +285,10 @@ void SelfPlayTrainer::markRewards(GameRecord& record, ExperienceBuffer& localBuf
     }
 }
 
-void SelfPlayTrainer::train(int numGames, bool saveEvery) {
-    const int numThreads = std::max(1u, std::thread::hardware_concurrency());
+void SelfPlayTrainer::train(int numGames, bool saveEvery, int numThreads) {
+    if (numThreads <= 0) {
+        numThreads = std::max(1u, std::thread::hardware_concurrency());
+    }
     std::cout << "Running on " << numThreads << " threads\n";
 
     std::vector<std::thread> threads;
@@ -401,18 +403,26 @@ int SelfPlayTrainer::playOneGame(IEvaluator* player1, IEvaluator* player2) {
         IEvaluator* currentEval = (currentPlayer == 0) ? player1 : player2;
 
         NeuralEvaluator* neural = dynamic_cast<NeuralEvaluator*>(currentEval);
-        if (neural) {
-            neural->setContext(players, deck);
-        }
+        MCTSEvaluator* mctsEval = dynamic_cast<MCTSEvaluator*>(currentEval);
 
         AIMove bestAIMove(moves[0]);
         float bestScore = -99999.0f;
 
-        for (const auto& move : moves) {
-            auto eval = currentEval->evalute(snapshot, tile, move, currentPlayer);
-            if (eval.score > bestScore && eval.isLegal) {
-                bestScore = eval.score;
-                bestAIMove = eval.aiMove;
+        if (mctsEval) {
+            mctsEval->setContext(state.getBoard(), state.getRegionManager(), players, deck, currentPlayer);
+            bestAIMove = mctsEval->search(state.getBoard(), state.getRegionManager(), tile, players, deck, currentPlayer);
+            bestScore = bestAIMove.score;
+        }
+        else {
+            if (neural) {
+                neural->setContext(players, deck);
+            }
+            for (const auto& move : moves) {
+                auto eval = currentEval->evalute(snapshot, tile, move, currentPlayer);
+                if (eval.score > bestScore && eval.isLegal) {
+                    bestScore = eval.score;
+                    bestAIMove = eval.aiMove;
+                }
             }
         }
 
@@ -478,24 +488,29 @@ int SelfPlayTrainer::playOneGame(IEvaluator* player1, IEvaluator* player2) {
 
         IEvaluator* currentEval = (currentPlayer == 0) ? player1 : player2;
 
-
         NeuralEvaluator* neural = dynamic_cast<NeuralEvaluator*>(currentEval);
-        if (neural) {
-            neural->setContext(players, deck);
-        }
-
+        MCTSEvaluator* mctsEval = dynamic_cast<MCTSEvaluator*>(currentEval);
 
         AIMove bestAIMove(moves[0]);
         float bestScore = -99999.0f;
 
-        for (const auto& move : moves) {
-            auto eval = currentEval->evalute(snapshot, tile, move, currentPlayer);
-            if (eval.score > bestScore && eval.isLegal) {
-                bestScore = eval.score;
-                bestAIMove = eval.aiMove;
+        if (mctsEval) {
+            mctsEval->setContext(state.getBoard(), state.getRegionManager(), players, deck, currentPlayer);
+            bestAIMove = mctsEval->search(state.getBoard(), state.getRegionManager(), tile, players, deck, currentPlayer);
+            bestScore = bestAIMove.score;
+        }
+        else {
+            if (neural) {
+                neural->setContext(players, deck);
+            }
+            for (const auto& move : moves) {
+                auto eval = currentEval->evalute(snapshot, tile, move, currentPlayer);
+                if (eval.score > bestScore && eval.isLegal) {
+                    bestScore = eval.score;
+                    bestAIMove = eval.aiMove;
+                }
             }
         }
-
 
         Tile rotatedTile = tile;
         for (int i = 0; i < bestAIMove.move.rotation; ++i) {

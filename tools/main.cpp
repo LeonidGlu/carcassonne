@@ -28,7 +28,7 @@ int main() {
         case 2: {
             Game game(2);
             game.setPlayerType(1, PlayerType::NeuralAI);
-            game.loadNeuralModel("data/models/model7.net");
+            game.loadNeuralModel("data/models/model6n-on-5n.net");
             game.run();
             break;
         }
@@ -42,14 +42,14 @@ int main() {
             Game game(2);
             game.setPlayerType(0, PlayerType::NeuralAI);
             game.setPlayerType(1, PlayerType::HeuristicAI);
-            game.loadNeuralModel("data/models/model7.net");
+            game.loadNeuralModel("data/models/model6n-on-5n.net");
             game.run();
             break;
         }
         case 5: {
             Game game(2);
             game.setPlayerType(1, PlayerType::MCTSAI);
-            game.loadNeuralModel("data/models/model7.net");
+            game.loadNeuralModel("data/models/model6n-on-5n.net");
             game.run();
             break;
         }
@@ -57,7 +57,7 @@ int main() {
             Game game(2);
             game.setPlayerType(0, PlayerType::MCTSAI);
             game.setPlayerType(1, PlayerType::HeuristicAI);
-            game.loadNeuralModel("data/models/model7.net");
+            game.loadNeuralModel("data/models/model6n-on-5n.net");
             game.run();
             break;
         }

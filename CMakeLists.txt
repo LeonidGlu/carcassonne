@@ -31,7 +31,7 @@ add_subdirectory(src/ai)
 
 add_executable(Carcassonne
     tools/main.cpp
- "include/ai/MCTSWithNN.h")
+)
 target_include_directories(Carcassonne
     PRIVATE
         ${PROJECT_SOURCE_DIR}/include
@@ -51,7 +51,7 @@ target_link_libraries(Carcassonne
 
 add_executable(generate_dataset
     tools/train_dataset.cpp
- "include/ai/MCTSWithNN.h")
+)
 target_link_libraries(generate_dataset
     PRIVATE
         core
@@ -66,7 +66,7 @@ target_link_libraries(generate_dataset
 
 add_executable(neural_trainer
     tools/train_neural.cpp
- "include/ai/MCTSWithNN.h")
+)
 target_include_directories(neural_trainer
     PRIVATE
         ${FANN_INCLUDE}
@@ -86,7 +86,7 @@ target_link_libraries(neural_trainer
 
 add_executable(tournament 
     tools/run_tournament.cpp
- "include/ai/MCTSWithNN.h")
+)
 target_include_directories(tournament
     PRIVATE
         ${FANN_INCLUDE}
@@ -106,7 +106,7 @@ target_link_libraries(tournament
 
 add_executable(merge_datasets 
     tools/merge_datasets.cpp
- "include/ai/MCTSWithNN.h")
+)
 target_include_directories(merge_datasets
     PRIVATE
         ${PROJECT_SOURCE_DIR}/include

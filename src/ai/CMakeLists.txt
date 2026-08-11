@@ -8,7 +8,8 @@ add_library(ai
     SelfPlayTrainer.cpp
     NeuralTrainer.cpp
     NeuralEvaluator.cpp
-    MCTSWithNN.cpp)
+    MCTSWithNN.cpp 
+    MCTSEvaluator.cpp)
 
 target_include_directories(ai
     PUBLIC

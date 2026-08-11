@@ -19,6 +19,12 @@ struct MCTSNode {
 	int currentPlayer = 0;
 	float totalValue = 0.0f;
 	int visits = 0;
+	int meepleSegmentIndex = -1;
+
+	bool isChanceNode = false;
+	std::vector<Tile> sampledTiles;
+	float averageValue = 0.0f;
+
 
 	MCTSNode* parent = nullptr;
 	std::vector<std::unique_ptr<MCTSNode>> children;

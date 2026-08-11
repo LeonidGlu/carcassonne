@@ -31,6 +31,7 @@ void Game::run() {
 
 	while (!deck.isRiverEmpty()) {
 		playRiverTurn();
+		nextPlayer();
 	}
 
 	while (!deck.isEmpty()) {
@@ -103,7 +104,7 @@ void Game::playTurn() {
 			rotatedTile.rotate();
 		}
 
-		if (!gameState.placeTile(tile, aiMove.move.pos)) {
+		if (!gameState.placeTile(rotatedTile, aiMove.move.pos)) {
 			std::cout << "Error! Can't place tile\n";
 			return;
 		}
@@ -155,7 +156,16 @@ void Game::playRiverTurn() {
 
 	}
 	else {
-		AIMove aiMove = (pType == PlayerType::NeuralAI) ? getNeuralAIMove(tile) : getHeuristicAIMove(tile);
+		AIMove aiMove;
+		if (pType == PlayerType::NeuralAI) {
+			aiMove = getNeuralAIMove(tile);
+		}
+		else if (pType == PlayerType::MCTSAI) {
+			aiMove = getMCTSAIMove(tile);
+		}
+		else {
+			aiMove = getHeuristicAIMove(tile);
+		}
 		placedPos = aiMove.move.pos;
 
 		Tile rotatedTile = tile;
@@ -163,7 +173,7 @@ void Game::playRiverTurn() {
 			rotatedTile.rotate();
 		}
 
-		if (!gameState.placeTile(tile, aiMove.move.pos)) {
+		if (!gameState.placeTile(rotatedTile, aiMove.move.pos)) {
 			std::cout << "Error! Can't place tile\n";
 			return;
 		}
@@ -263,14 +273,14 @@ AIMove Game::getMCTSAIMove(const Tile& tile) {
 		std::cerr << "WARNING: MCTS requires neural network! Falling back to heuristic.\n";
 		return getHeuristicAIMove(tile);
 	}
-	MCTSWithNN mcts(&neuralEvaluator->getTrainer(), &neuralEvaluator->getExtractor(), gameState.getValidator(), 100, 5);
-	Move bestMove = mcts.search(gameState.getBoard(), gameState.getRegionManager(), tile, players, deck, currentPlayer);
+	MCTSWithNN mcts(&neuralEvaluator->getTrainer(), &neuralEvaluator->getExtractor(), gameState.getValidator(), 100);
+	AIMove bestMove = mcts.search(gameState.getBoard(), gameState.getRegionManager(), tile, players, deck, currentPlayer);
 
-	if (bestMove.pos.x == 0 && bestMove.pos.y == 0 && bestMove.rotation == 0) {
+	if (bestMove.move.pos.x == 0 && bestMove.move.pos.y == 0 && bestMove.move.rotation == 0) {
 		return getHeuristicAIMove(tile);
 	}
 
-	return AIMove(bestMove);
+	return bestMove;
 }
 
 void Game::nextPlayer() {

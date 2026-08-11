@@ -8,6 +8,7 @@
 #include "ai/AIMove.h"
 #include "ai/IEvaluator.h"
 #include "ai/NeuralEvaluator.h"
+#include "ai/MCTSEvaluator.h"
 #include <random>
 #include <atomic>
 #include <thread>
@@ -18,7 +19,7 @@ public:
     SelfPlayTrainer();
     explicit SelfPlayTrainer(std::unique_ptr<IEvaluator> evaluator);
 
-    void train(int numGames, bool saveEvery = false);
+    void train(int numGames, bool saveEvery = false, int numThreads = 0);
 
     const ExperienceBuffer& getBuffer() const;
 

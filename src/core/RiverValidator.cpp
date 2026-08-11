@@ -41,7 +41,7 @@ bool RiverValidator::edgesRiverMatch(const Tile& tile, Position pos, const Board
         int segIndex = tile.getSegmentIndex(dir);
         int neighborIndex = neighbor.getSegmentIndex(opposite(dir));
 
-        if ( tile.getSegment(segIndex).type != TileType::River || tile.getSegment(segIndex).type != neighbor.getSegment(neighborIndex).type) {
+        if (tile.getSegment(segIndex).type != TileType::River || neighbor.getSegment(neighborIndex).type != TileType::River) {
             return false;
         }
     }

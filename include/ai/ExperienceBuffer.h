@@ -14,7 +14,7 @@ struct Experience {
 
 class ExperienceBuffer {
 public:
-	explicit ExperienceBuffer(size_t capacity = 4000000);
+	explicit ExperienceBuffer(size_t capacity = 7000000);
 
 	void add(const std::vector<float>& state, float reward);
 	void add(const Experience& exp);

@@ -46,12 +46,12 @@ int main(int argc, char* argv[]) {
 
     auto startTime = std::chrono::high_resolution_clock::now();
 
-    ExperienceBuffer mergedBuffer(2000000);
+    ExperienceBuffer mergedBuffer(7000000);
 
     for (const auto& inputFile : inputFiles) {
         std::cout << "Loading: " << inputFile << "... ";
 
-        ExperienceBuffer tempBuffer(2000000);
+        ExperienceBuffer tempBuffer(7000000);
         if (!tempBuffer.loadFromFile(inputFile)) {
             std::cerr << "\nERROR: Failed to load " << inputFile << "\n";
             return 1;

@@ -34,7 +34,7 @@ void NeuralTrainer::createNetwork(unsigned int inputSize, unsigned int hiddenSiz
 	}
 
 	const unsigned int layers = 6;
-	unsigned int layerSizes[6] = { inputSize,hiddenSize, hiddenSize / 2, hiddenSize / 4, hiddenSize / 8, outputSize };
+	unsigned int layerSizes[6] = { inputSize, hiddenSize, hiddenSize / 2, hiddenSize / 4, hiddenSize / 8, outputSize };
 
 	network = fann_create_standard_array(layers, layerSizes);
 	if (network == nullptr) {
